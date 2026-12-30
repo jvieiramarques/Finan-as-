@@ -1,14 +1,27 @@
 // Mostra o ecrã indicado no endereço (ex.: #despesas)
 const ecras = document.querySelectorAll('section');
+// Cada separador do menu junta um ou mais ecrãs
+const grupos = [['resumo'], ['despesas', 'receitas'], ['patrimonio', 'investimentos'], ['mais', 'medias']];
+const nomes = { despesas: 'Despesas', receitas: 'Receitas', patrimonio: 'Património', investimentos: 'Carteira', mais: 'Definições', medias: 'Médias' };
 function mostrarEcra() {
   const id = location.hash.slice(1);
   const atual = [...ecras].some(e => e.id === id) ? id : 'resumo';
+  const grupo = grupos.find(g => g.includes(atual));
   ecras.forEach(e => e.hidden = e.id !== atual);
+  document.getElementById('sub').replaceChildren(...(grupo.length > 1 ? grupo : []).map(x => {
+    const a = document.createElement('a');
+    a.href = '#' + x;
+    a.textContent = nomes[x];
+    if (x === atual) a.setAttribute('aria-current', 'page');
+    return a;
+  }));
   document.querySelectorAll('nav a').forEach(a => {
-    if (a.hash === '#' + atual) a.setAttribute('aria-current', 'page');
+    if (grupo.includes(a.hash.slice(1))) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  document.querySelector('.mes').hidden = !['resumo', 'despesas', 'receitas'].includes(atual);
+  const doMes = ['resumo', 'despesas', 'receitas'].includes(atual);
+  document.querySelector('.mes').hidden = !doMes;
+  document.getElementById('mais-um').hidden = !doMes;
   scrollTo(0, 0);
 }
 addEventListener('hashchange', mostrarEcra);
@@ -141,6 +154,34 @@ function mostrarResumo() {
   document.getElementById('total-receita').textContent = euros(receitas);
   document.getElementById('total-despesa').textContent = euros(despesas);
 
+  // Comparação com o mês anterior
+  const antes = doMes(chaveMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1)));
+  [['receita', receitas], ['despesa', despesas]].forEach(([tipo, agora]) => {
+    const passado = somar(antes, tipo);
+    if (!passado) return;
+    const dif = Math.round((agora - passado) / passado * 100);
+    const nota = document.createElement('small');
+    nota.textContent = dif ? `${dif > 0 ? '▲' : '▼'} ${Math.abs(dif)} % face ao mês anterior` : 'Igual ao mês anterior';
+    document.getElementById('total-' + tipo).append(nota);
+  });
+
+  // As 5 categorias com mais despesa
+  const porCategoria = {};
+  lista.filter(m => m.tipo === 'despesa').forEach(m =>
+    porCategoria[m.categoria || 'Sem categoria'] = (porCategoria[m.categoria || 'Sem categoria'] || 0) + m.valor);
+  const top = Object.entries(porCategoria).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  document.getElementById('top').replaceChildren(...top.map(([nome, total]) => {
+    const linha = document.createElement('div');
+    const texto = document.createElement('span');
+    const barra = document.createElement('progress');
+    texto.textContent = `${nome}: ${euros(total)} (${Math.round(total / despesas * 100)} %)`;
+    barra.max = despesas;
+    barra.value = total;
+    linha.append(texto, barra);
+    return linha;
+  }));
+  if (!top.length) document.getElementById('top').textContent = 'Sem despesas neste mês.';
+
   // Gráfico: os 6 meses que terminam no mês escolhido
   const meses = [5, 4, 3, 2, 1, 0].map(n => new Date(mes.getFullYear(), mes.getMonth() - n, 1));
   const valores = meses.map(d => ['receita', 'despesa'].map(t => somar(doMes(chaveMes(d)), t)));
@@ -185,6 +226,8 @@ function abrir(tipo, m) {
   erro.textContent = '';
   document.getElementById('titulo').textContent = (m ? 'Editar ' : 'Adicionar ') + tipo;
   apagar.hidden = !m;
+  document.getElementById('campo-tipo').hidden = Boolean(m);
+  form.registo.value = tipo;
   form.categoria.replaceChildren(new Option('Escolhe…', ''), ...categorias[tipo].map(c => new Option(c)));
   const regra = m && regras.find(r => r.id === m.regraId);
   repeticao.hidden = !regra;
@@ -201,6 +244,7 @@ function abrir(tipo, m) {
   }
   mostrarSubcategorias(m && m.subcategoria);
   janela.showModal();
+  if (!m) form.valor.focus();
 }
 
 // Aceita "12", "12,50", "12.50" e "1.234,56"
@@ -254,12 +298,20 @@ async function carregar() {
 }
 
 form.categoria.onchange = () => mostrarSubcategorias();
+// Trocar entre despesa e receita muda a lista de categorias
+form.registo.onchange = () => {
+  emEdicao.tipo = form.registo.value;
+  document.getElementById('titulo').textContent = 'Adicionar ' + emEdicao.tipo;
+  form.categoria.replaceChildren(new Option('Escolhe…', ''), ...categorias[emEdicao.tipo].map(c => new Option(c)));
+  mostrarSubcategorias();
+};
+document.getElementById('mais-um').onclick = () => abrir(location.hash === '#receitas' ? 'receita' : 'despesa');
 
 form.onsubmit = async e => {
   e.preventDefault();
   const valor = lerValor(form.valor.value);
   if (!valor) { erro.textContent = 'Escreve um valor maior que zero, por exemplo 12,50.'; return; }
-  const m = { ...emEdicao, valor, descricao: form.descricao.value.trim(),
+  const m = { ...emEdicao, valor, descricao: form.descricao.value.trim() || form.subcategoria.value || form.categoria.value,
     categoria: form.categoria.value, subcategoria: form.subcategoria.value, data: form.data.value, natureza: form.natureza.value };
   const regra = regras.find(r => r.id === m.regraId);
   const chave = m.data.slice(0, 7);

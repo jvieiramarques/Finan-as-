@@ -1,7 +1,7 @@
 // Usa a internet quando há; sem rede, usa a cópia guardada
-const CACHE = 'financas-v1';
+const CACHE = 'financas-v3';
 const FICHEIROS = ['./', 'index.html', 'estilos.css', 'app.js', 'dados.js', 'carteira.js',
-  'copia.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+  'copia.js', 'sheets.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e =>
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHEIROS)).then(() => self.skipWaiting())));
 self.addEventListener('fetch', e => {

@@ -13,6 +13,7 @@
 </head>
 <body>
 <main>
+<div id="sub"></div>
     <div class="mes">
       <button id="anterior" aria-label="Mês anterior">‹</button>
       <strong id="mes" aria-live="polite"></strong>
@@ -22,15 +23,12 @@
     <h1>Resumo</h1>
     <div class="saldo"><span>Saldo do mês</span><b id="saldo"></b></div>
     <dl><div><dt>Receitas</dt><dd id="total-receita"></dd></div><div><dt>Despesas</dt><dd id="total-despesa"></dd></div></dl>
+    <h2>Onde gastaste mais</h2>
+    <div id="top"></div>
     <h2>Últimos 6 meses</h2>
     <div id="grafico"></div>
     <p class="legenda"><i class="receita"></i> Receitas <i class="despesa"></i> Despesas</p>
-    <h2>Cópia de segurança</h2>
-    <button class="novo" id="exportar">Exportar cópia</button>
-    <label>Importar cópia (substitui todos os dados)<input type="file" id="importar" accept=".json,application/json"></label>
-    <button id="confirmar" class="novo" hidden>Confirmar: substituir os meus dados</button>
-    <p id="aviso-copia" role="status"></p>
-  </section>
+</section>
   <section id="despesas">
     <h1>Despesas</h1>
     <button class="novo" data-tipo="despesa">Adicionar despesa</button>
@@ -74,12 +72,26 @@
     <div class="saldo"><span>Net worth</span><b data-v="total"></b></div>
     <dl><div><dt>Dinheiro e poupanças</dt><dd data-v="dinheiro"></dd></div><div><dt>Investimentos</dt><dd data-v="investimentos"></dd></div><div class="sub"><dt>Cryptomoedas</dt><dd data-v="inv-cripto"></dd></div><div class="sub"><dt>ETFs &amp; Stocks</dt><dd data-v="inv-etf"></dd></div><div><dt>Casa</dt><dd data-v="casa"></dd></div><div><dt>Outros</dt><dd data-v="outros"></dd></div></dl>
   </section>
+  <section id="mais">
+    <h1>Mais</h1>
+    <h2>Cópia de segurança</h2>
+    <button class="novo" id="exportar">Exportar cópia</button>
+    <label>Importar cópia (substitui todos os dados)<input type="file" id="importar" accept=".json,application/json"></label>
+    <button id="confirmar" class="novo" hidden>Confirmar: substituir os meus dados</button>
+    <p id="aviso-copia" role="status"></p>
+    <h2>Google Sheets</h2>
+    <label>Endereço da ligação<input id="sheets-url" type="url" placeholder="https://script.google.com/…/exec"></label>
+    <label>Chave secreta<input id="sheets-chave" type="password"></label>
+    <button class="novo" id="sincronizar">Guardar e sincronizar</button>
+    <p id="estado-sheets" role="status"></p>
+  </section>
 </main>
 <dialog id="janela">
   <form id="formulario">
     <h2 id="titulo"></h2>
-    <label>Valor (€)<input name="valor" inputmode="decimal" required placeholder="0,00"></label>
-    <label>Descrição<input name="descricao" required></label>
+    <label id="campo-tipo">Registo<select name="registo"><option value="despesa">Despesa</option><option value="receita">Receita</option></select></label>
+    <label>Valor (€)<input name="valor" inputmode="decimal" required placeholder="0,00" autofocus></label>
+    <label>Descrição (opcional)<input name="descricao"></label>
     <label>Categoria<select name="categoria" required><option value="">Escolhe…</option><option>Alimentação</option><option>Transportes</option><option>Saúde</option><option>Casa</option><option>Subscrições</option><option>Supérfluos</option><option>Impostos</option><option>Poupanças</option><option>Educação</option></select></label>
     <label id="campo-sub" hidden>Subcategoria<select name="subcategoria"></select></label>
     <label>Data<input name="data" type="date" required></label>
@@ -96,17 +108,17 @@
 </dialog>
 <dialog id="j-carteira"><form><h2>Atualizar valores</h2><label>Cripto: investido (€)<input name="cripto-investido" inputmode="decimal" placeholder="0,00"></label><label>Cripto: valor atual (€)<input name="cripto-atual" inputmode="decimal" placeholder="0,00"></label><label>ETF: investido (€)<input name="etf-investido" inputmode="decimal" placeholder="0,00"></label><label>ETF: valor atual (€)<input name="etf-atual" inputmode="decimal" placeholder="0,00"></label><label>Ações: investido (€)<input name="acoes-investido" inputmode="decimal" placeholder="0,00"></label><label>Ações: valor atual (€)<input name="acoes-atual" inputmode="decimal" placeholder="0,00"></label><p role="alert"></p><button class="novo">Guardar</button><button type="button" class="fechar">Cancelar</button></form></dialog>
 <dialog id="j-patrimonio"><form><h2>Atualizar valores</h2><label>Dinheiro e poupanças (€)<input name="dinheiro" inputmode="decimal" placeholder="0,00"></label><label>Casa (€)<input name="casa" inputmode="decimal" placeholder="0,00"></label><label>Outros (€)<input name="outros" inputmode="decimal" placeholder="0,00"></label><p role="alert"></p><button class="novo">Guardar</button><button type="button" class="fechar">Cancelar</button></form></dialog>
+<button id="mais-um" aria-label="Adicionar movimento">+</button>
 <nav>
   <a href="#resumo">Resumo</a>
-  <a href="#despesas">Despesas</a>
-  <a href="#receitas">Receitas</a>
-  <a href="#medias">Médias</a>
-  <a href="#investimentos">Carteira</a>
+  <a href="#despesas">Movimentos</a>
   <a href="#patrimonio">Património</a>
+  <a href="#mais">Mais</a>
 </nav>
 <script src="dados.js"></script>
 <script src="app.js"></script>
 <script src="carteira.js"></script>
 <script src="copia.js"></script>
+<script src="sheets.js"></script>
 </body>
 </html>

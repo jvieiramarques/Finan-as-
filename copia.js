@@ -36,6 +36,7 @@ document.getElementById('importar').onchange = async e => {
 confirmar.onclick = async () => {
   try {
     await substituirTudo(porImportar);
+    localStorage.removeItem('sheets-base');
     location.reload();
   } catch { aviso.textContent = 'Não foi possível importar. Os dados não mudaram.'; }
 };

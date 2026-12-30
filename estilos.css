@@ -52,3 +52,13 @@ input,select{display:block;width:100%;min-height:44px;font:inherit;padding:.4rem
 i.receita{background:var(--verde)}
 i.despesa{background:var(--vermelho)}
 dl div.sub{margin-left:1.25rem}
+main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10rem)}
+#sub:not(:empty){display:flex;gap:.25rem;background:var(--cartao);border-radius:12px;padding:.25rem;margin-bottom:1rem}
+#sub a{flex:1;text-align:center;padding:.6rem;border-radius:9px;text-decoration:none;color:var(--suave)}
+#sub a[aria-current]{background:var(--azul);color:var(--fundo);font-weight:700}
+nav a{font-size:.8rem}
+#mais-um{position:fixed;right:1.25rem;bottom:calc(env(safe-area-inset-bottom,0px) + 4.75rem);width:60px;height:60px;border:0;border-radius:50%;background:var(--azul);color:var(--fundo);font-size:2rem;box-shadow:0 4px 12px #0005}
+dd{text-align:right}
+dd small{display:block;color:var(--suave);font-size:.75rem}
+#top{background:var(--cartao);border-radius:12px;padding:1rem}
+#top progress{display:block;width:100%;height:.6rem;accent-color:var(--azul);margin-bottom:.75rem}
